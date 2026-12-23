@@ -1,0 +1,57 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  player
+  owner
+  admin
+}
+enum Status {
+  PENDING
+  PAID
+  APPROVED
+  COMPLETED
+  CANCELLED
+}
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String?
+  role      Role      @default(player)
+  blocked   Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  turfs     Turf[]
+  bookings  Booking[]
+}
+model Turf {
+  id        Int       @id @default(autoincrement())
+  name      String
+  area      String
+  price     Int
+  details   String
+  ownerId   Int
+  owner     User      @relation(fields: [ownerId], references: [id])
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+}
+model Booking {
+  id            Int      @id @default(autoincrement())
+  turfId        Int
+  turf          Turf     @relation(fields: [turfId], references: [id])
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id])
+  date          String
+  hour          Int
+  amount        Int
+  status        Status   @default(PENDING)
+  paymentStatus String   @default("UNPAID")
+  tranId        String?  @unique
+  slotKey       String?  @unique // cancel hole null, slot abar khali
+  createdAt     DateTime @default(now())
+}
